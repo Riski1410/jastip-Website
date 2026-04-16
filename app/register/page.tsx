@@ -3,16 +3,37 @@
 import Link from "next/link";
 import { ShoppingBag, ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Registering:", name, email, password);
-    // Logic Supabase Auth akan ditambahkan di sini
+    setLoading(true);
+    setError(null);
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: name },
+      },
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      alert("Cek email Anda untuk link konfirmasi!");
+      router.push("/login");
+    }
+    setLoading(false);
   };
 
   return (
@@ -34,6 +55,11 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={handleRegister} className="neo-card space-y-6">
+          {error && (
+            <div className="bg-red-100 border-2 border-red-600 p-2 font-bold text-red-600 text-sm italic">
+              Error: {error}
+            </div>
+          )}
           <div className="space-y-2">
             <label className="block font-black text-sm uppercase">Nama Lengkap</label>
             <input 
@@ -72,9 +98,10 @@ export default function RegisterPage() {
 
           <button 
             type="submit"
-            className="w-full neo-button bg-[#fdba74] hover:bg-[#fb923c] text-lg py-3 mt-4"
+            disabled={loading}
+            className="w-full neo-button bg-[#fdba74] hover:bg-[#fb923c] text-lg py-3 mt-4 disabled:bg-gray-400"
           >
-            Daftar Sekarang
+            {loading ? "Mendaftarkan..." : "Daftar Sekarang"}
           </button>
 
           <p className="text-center font-bold text-sm pt-2">
