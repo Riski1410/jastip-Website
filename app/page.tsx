@@ -1,14 +1,44 @@
-import { ShoppingBag, Globe, Mail, MessageCircle } from "lucide-react";
+import { ShoppingBag, Globe, Mail, MessageCircle, LogOut, User } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+      setLoading(false);
+    };
+    fetchUser();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setUser(session?.user ?? null);
+      }
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.refresh();
+  };
+
   return (
     <main className="min-h-screen py-10 px-4 max-w-2xl mx-auto space-y-16">
       
       {/* Header / Brand Section */}
       <section className="text-center space-y-4">
         <div className="flex justify-center mb-6">
-          {/* Logo Placeholder like Saweria cats */}
           <div className="w-24 h-24 bg-brand-primary border-4 border-black rounded-full flex items-center justify-center shadow-neo">
             <ShoppingBag className="w-12 h-12 text-white" />
           </div>
@@ -17,8 +47,29 @@ export default function Home() {
         <p className="text-xl font-bold">Jembatan titip barang dari mana saja!</p>
         
         <div className="flex justify-center gap-4 pt-4">
-          <Link href="/login" className="neo-button bg-[#a5f3fc] hover:bg-[#67e8f9]">Login</Link>
-          <Link href="/register" className="neo-button bg-[#fdba74] hover:bg-[#fb923c]">Daftar</Link>
+          {!loading && (
+            <>
+              {user ? (
+                <div className="space-y-4 w-full flex flex-col items-center">
+                  <div className="neo-card bg-white py-2 px-4 flex items-center gap-2">
+                    <User size={18} />
+                    <span className="font-bold text-sm">Halo, {user.user_metadata?.full_name || user.email}</span>
+                  </div>
+                  <button 
+                    onClick={handleLogout}
+                    className="neo-button bg-red-400 hover:bg-red-500 flex items-center gap-2"
+                  >
+                    <LogOut size={18} /> Logout
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <Link href="/login" className="neo-button bg-[#a5f3fc] hover:bg-[#67e8f9]">Login</Link>
+                  <Link href="/register" className="neo-button bg-[#fdba74] hover:bg-[#fb923c]">Daftar</Link>
+                </>
+              )}
+            </>
+          )}
         </div>
       </section>
 

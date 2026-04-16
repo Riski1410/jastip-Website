@@ -3,15 +3,33 @@
 import Link from "next/link";
 import { ShoppingBag, ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Login with:", email, password);
-    // Logic Supabase Auth akan ditambahkan di sini
+    setLoading(true);
+    setError(null);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      router.push("/");
+      router.refresh();
+    }
+    setLoading(false);
   };
 
   return (
@@ -33,6 +51,11 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleLogin} className="neo-card space-y-6">
+          {error && (
+            <div className="bg-red-100 border-2 border-red-600 p-2 font-bold text-red-600 text-sm italic">
+              Error: {error}
+            </div>
+          )}
           <div className="space-y-2">
             <label className="block font-black text-sm uppercase">Email</label>
             <input 
@@ -59,9 +82,10 @@ export default function LoginPage() {
 
           <button 
             type="submit"
-            className="w-full neo-button bg-[#a5f3fc] hover:bg-[#67e8f9] text-lg py-3 mt-4"
+            disabled={loading}
+            className="w-full neo-button bg-[#a5f3fc] hover:bg-[#67e8f9] text-lg py-3 mt-4 disabled:bg-gray-400"
           >
-            Masuk Sekarang
+            {loading ? "Memproses..." : "Masuk Sekarang"}
           </button>
 
           <p className="text-center font-bold text-sm pt-2">
