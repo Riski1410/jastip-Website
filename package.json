@@ -1,0 +1,46 @@
+{
+  "name": "jastip-website",
+  "version": "1.0.0",
+  "description": "Website jasa titip (jastip) berbasis Next.js, Supabase, dan Leaflet.js.",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Riski1410/jastip-Website.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Riski1410/jastip-Website/issues"
+  },
+  "homepage": "https://github.com/Riski1410/jastip-Website#readme",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.103.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.8.0",
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-leaflet": "^4.2.1",
+    "tailwindcss": "^3.4.1"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^20.12.7",
+    "@types/react": "^18.2.79",
+    "@types/react-dom": "^18.2.25",
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.10",
+    "typescript": "^6.0.2"
+  }
+}
