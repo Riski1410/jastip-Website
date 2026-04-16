@@ -1,4 +1,5 @@
 import { ShoppingBag, Globe, Mail, MessageCircle } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -16,8 +17,8 @@ export default function Home() {
         <p className="text-xl font-bold">Jembatan titip barang dari mana saja!</p>
         
         <div className="flex justify-center gap-4 pt-4">
-          <button className="neo-button bg-[#a5f3fc] hover:bg-[#67e8f9]">Login</button>
-          <button className="neo-button bg-[#fdba74] hover:bg-[#fb923c]">Daftar</button>
+          <Link href="/login" className="neo-button bg-[#a5f3fc] hover:bg-[#67e8f9]">Login</Link>
+          <Link href="/register" className="neo-button bg-[#fdba74] hover:bg-[#fb923c]">Daftar</Link>
         </div>
       </section>
 
